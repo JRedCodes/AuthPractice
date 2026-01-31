@@ -7,6 +7,7 @@ Supabase Auth + React (Vite) + Express API + Supabase Postgres (RLS) example app
 - `client/`: React app
 - `server/`: Express API
 - `sql/`: SQL you must run in Supabase (tables + RLS + trigger)
+- `Guidance.md`: original build plan / checklist
 
 ## Prereqs
 
@@ -44,8 +45,8 @@ Copy `server/.env.example` → `server/.env`.
 
 You have two options:
 
-- **Preferred**: set `SUPABASE_SERVICE_KEY` (service role key) for server-side DB access.
-- **Dev-friendly**: set `SUPABASE_ANON_KEY` (publishable) and the server will query using the user JWT + RLS.
+- **Preferred (prod)**: set `SUPABASE_SERVICE_KEY` (service role key) for server-side DB access.
+- **Dev-friendly**: set `SUPABASE_ANON_KEY` (publishable) and the server will query using the user JWT + RLS (so you can run without a service key).
 
 Also set:
 - `SUPABASE_URL`
@@ -76,14 +77,32 @@ npm run dev
 
 Open `http://localhost:5173`.
 
+## Auth features
+
+- Google OAuth login
+- Email/password signup + login
+- Forgot password + reset password flow
+- Session persistence across refresh
+- Onboarding gate using `profiles.onboarded`
+
 ## App flow
 
 - `/` → Landing
-- `/login` → Google sign-in
+- `/login` → Google sign-in OR email/password login
+- `/signup` → email/password signup
+- `/forgot-password` → request a password reset email
+- `/reset-password` → set a new password from the email link
 - `/auth/callback` → completes OAuth and routes to post-auth
 - `/post-auth` → checks profile onboarding status and routes:
   - onboarded → `/app`
   - not onboarded → `/onboarding`
 - `/onboarding` → sets `profiles.display_name` and `profiles.onboarded=true`
 - `/app` → notes CRUD using the Express API
+
+## Production notes (email + redirects)
+
+- In Supabase **Auth → URL Configuration**, make sure your production domain is set as the Site URL and that you allow redirects to:
+  - `/auth/callback`
+  - `/reset-password`
+- If you enable email confirmations, configure a real SMTP provider so confirmations/resets are reliable at scale.
 
